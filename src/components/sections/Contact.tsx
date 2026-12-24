@@ -41,6 +41,14 @@ export default function Contact() {
 
         <div className="flex flex-col justify-between gap-14 lg:items-end">
           <ul className="flex flex-wrap gap-x-7 gap-y-3 text-lg lg:flex-col lg:items-end">
+            <li className="max-lg:basis-full">
+              <a
+                href={`tel:${personalInfo.phone.replace(/\s/g, '')}`}
+                className="text-link"
+              >
+                {personalInfo.phone}
+              </a>
+            </li>
             {links.map(link => (
               <li key={link.label}>
                 <a
