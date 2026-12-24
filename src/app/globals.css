@@ -1,157 +1,223 @@
 @import "tailwindcss";
 
 @theme {
-  /* Color palette */
-  --color-background: #FAFAF8;
-  --color-surface: #F4F3F0;
-  --color-border: #E8E6E1;
-  --color-primary: #1A1A18;
-  --color-secondary: #6B6860;
-  --color-muted: #9B9892;
-  --color-accent: #2563EB;
-  --color-accent-warm: #F59E0B;
-  --color-success: #059669;
-  --color-danger: #DC2626;
+  /* Steel, ink and paper. The heat scale below is reserved for data. */
+  --color-steel: #E3E9EC;
+  --color-panel: #F4F7F8;
+  --color-rule: #C2CDD3;
+  --color-graphite: #48606C;
+  --color-ink: #12303F;
+  --color-ink-soft: #1D4355;
+  --color-mist: #B6C7CF;
 
-  /* Typography */
-  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --font-body: var(--font-inter), "Inter", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), "JetBrains Mono", "Fira Code", monospace;
-  --font-autography: var(--font-autography), "Autography", cursive;
+  /* Wall-thickness heat scale, thick to thin */
+  --color-heat-blue: #2D62A3;
+  --color-heat-teal: #2AA5A8;
+  --color-heat-green: #74BF74;
+  --color-heat-yellow: #F4C93C;
+  --color-heat-orange: #EE7A2C;
+  --color-heat-red: #C8322B;
 
-  /* Animations */
-  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
-  --animate-bounce-slow: bounce-slow 2s ease-in-out infinite;
+  --font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-signature: var(--font-autography), "Autography", cursive;
+
+  --ease-settle: cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.9); }
-}
-
-@keyframes bounce-slow {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(6px); }
-}
-
-/* Base */
 html {
   scroll-behavior: smooth;
-  background-color: #FAFAF8;
+  scroll-padding-top: 88px;
+  background-color: var(--color-steel);
 }
 
 body {
-  background-color: transparent;
-  color: #1A1A18;
-  font-family: var(--font-body);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Dot grid hero background */
-.dot-grid {
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* One typeface, three widths: wide for headings, normal for reading,
+   condensed for figures. */
+@layer components {
+  .type-wide {
+    font-stretch: 125%;
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .type-figure {
+    font-stretch: 75%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 1312px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4vw, 48px);
+  }
+
+  .heat-scale {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-heat-blue),
+      var(--color-heat-teal) 22%,
+      var(--color-heat-green) 42%,
+      var(--color-heat-yellow) 62%,
+      var(--color-heat-orange) 82%,
+      var(--color-heat-red)
+    );
+  }
+
+  /* Buttons fill from the left, like a scan passing over them */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 48px;
+    padding: 0.7rem 1.35rem;
+    border-radius: 6px;
+    overflow: hidden;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: color 200ms;
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn-fill, var(--color-heat-yellow));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms var(--ease-settle);
+  }
+
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .btn-solid {
+    background: var(--color-ink);
+    color: var(--color-panel);
+  }
+
+  .btn-solid:hover,
+  .btn-solid:focus-visible {
+    color: var(--color-ink);
+  }
+
+  .btn-line {
+    --btn-fill: var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  .btn-line:hover,
+  .btn-line:focus-visible {
+    color: var(--color-panel);
+  }
+
+  .btn-bright {
+    --btn-fill: var(--color-panel);
+    background: var(--color-heat-yellow);
+    color: var(--color-ink);
+  }
+
+  .text-link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color 160ms, text-underline-offset 160ms;
+  }
+
+  .text-link:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.34em;
+  }
 }
 
-/* =========================================
-   Animated site background
-   ========================================= */
-.bg-layer {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
+/* Rows that open and close when the signed-in company changes */
+.tenant-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 420ms var(--ease-settle),
+    opacity 260ms;
+}
+
+.tenant-row > div {
   overflow: hidden;
-  pointer-events: none;
+  min-height: 0;
 }
 
-.aurora-blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.42;
-  will-change: transform;
-  mix-blend-mode: multiply;
+.tenant-row[data-visible="false"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 
-.aurora-1 { animation: aurora-1 20s ease-in-out infinite; }
-.aurora-2 { animation: aurora-2 26s ease-in-out infinite; }
-.aurora-3 { animation: aurora-3 32s ease-in-out infinite; }
-
-@keyframes aurora-1 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33%      { transform: translate(6vw, -4vh) scale(1.15); }
-  66%      { transform: translate(-4vw, 5vh) scale(0.92); }
-}
-@keyframes aurora-2 {
-  0%, 100% { transform: translate(0, 0) scale(1.05); }
-  33%      { transform: translate(-7vw, 5vh) scale(0.9); }
-  66%      { transform: translate(5vw, -6vh) scale(1.2); }
-}
-@keyframes aurora-3 {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%      { transform: translate(5vw, 6vh) scale(1.12); }
+/* Scroll-driven moments. Browsers without view timelines, and people who
+   prefer less motion, get the finished state. */
+@keyframes draw-bar {
+  from { clip-path: inset(0 100% 0 0 round 3px); }
+  to { clip-path: inset(0 0 0 0 round 3px); }
 }
 
-/* Slowly panning dot grid */
-.animated-grid {
-  position: absolute;
-  inset: -24px;
-  background-image: radial-gradient(circle, rgba(26, 26, 24, 0.06) 1px, transparent 1px);
-  background-size: 26px 26px;
-  animation: grid-pan 6s linear infinite;
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 78%);
+@keyframes sign {
+  from { clip-path: inset(-20% 100% -20% -5%); }
+  to { clip-path: inset(-20% -5% -20% -5%); }
 }
 
-@keyframes grid-pan {
-  from { background-position: 0 0; }
-  to   { background-position: 26px 26px; }
-}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .draw-bar {
+      animation: draw-bar linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 38%;
+    }
 
-/* Interactive cursor spotlight (position fed via --mx / --my) */
-.cursor-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    520px circle at var(--mx, 50%) var(--my, 30%),
-    rgba(37, 99, 235, 0.10),
-    rgba(37, 99, 235, 0.04) 30%,
-    transparent 60%
-  );
+    .sign {
+      animation: sign linear both;
+      animation-timeline: view();
+      /* Measured from the signature itself, so it always finishes, even though
+         it sits near the end of the page. */
+      animation-range: entry 60% entry 260%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora-1, .aurora-2, .aurora-3, .animated-grid {
-    animation: none;
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
   }
-  .cursor-glow { display: none; }
 }
 
-/* Selection */
 ::selection {
-  background-color: #2563EB20;
-  color: #1A1A18;
+  background-color: var(--color-heat-yellow);
+  color: var(--color-ink);
 }
 
-/* Focus ring */
 :focus-visible {
-  outline: 2px solid #2563EB;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #F4F3F0;
-}
-::-webkit-scrollbar-thumb {
-  background: #E8E6E1;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #9B9892;
+  outline: 3px solid var(--color-heat-orange);
+  outline-offset: 3px;
 }

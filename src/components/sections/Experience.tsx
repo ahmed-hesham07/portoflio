@@ -1,99 +1,69 @@
-'use client';
-
-import { m, useReducedMotion } from 'framer-motion';
-import SectionLabel from '@/components/ui/SectionLabel';
-import { experience, education } from '@/lib/content';
-import { GraduationCap } from 'lucide-react';
+import Timeline from '@/components/sections/Timeline';
+import { achievements, education, experience } from '@/lib/content';
 
 export default function Experience() {
-  const prefersReducedMotion = useReducedMotion();
-  const vp = { once: true };
-
   return (
-    <section id="experience" className="py-24 md:py-32 bg-surface" aria-label="Experience and Education">
-      <div className="mx-auto max-w-[1100px] px-6">
-        <m.div
-          initial={prefersReducedMotion ? false : ({ opacity: 0, y: 24 } as const)}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0, 0, 0.2, 1] as const }}
-          viewport={vp}
-          className="mb-14 flex flex-col gap-4"
+    <section
+      id="experience"
+      aria-labelledby="experience-title"
+      className="bg-panel py-24 md:py-32"
+    >
+      <div className="shell">
+        <h2
+          id="experience-title"
+          className="type-wide text-[clamp(2rem,4.4vw,3.5rem)]"
         >
-          <SectionLabel>Experience</SectionLabel>
-          <h2 className="font-display text-3xl font-semibold text-primary md:text-[36px]">
-            Where I&apos;ve worked.
-          </h2>
-        </m.div>
+          Experience
+        </h2>
 
-        <div className="relative flex flex-col gap-0">
-          <div className="absolute left-4 top-2 bottom-2 w-px bg-border hidden sm:block" aria-hidden="true" />
+        <Timeline />
 
-          {experience.map((item, i) => (
-            <m.div
-              key={`${item.company}-${i}`}
-              initial={prefersReducedMotion ? false : ({ opacity: 0, x: -16 } as const)}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, ease: [0, 0, 0.2, 1] as const, delay: i * 0.1 }}
-              viewport={vp}
-              className="relative flex flex-col gap-3 pb-12 sm:pl-12"
+        <div className="mt-20 flex flex-col gap-14 md:mt-28">
+          {experience.map(item => (
+            <article
+              key={`${item.company}-${item.period}`}
+              className="grid gap-x-14 gap-y-4 lg:grid-cols-[1fr_1.6fr]"
             >
-              <div
-                className="absolute left-3 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-accent bg-background hidden sm:block"
-                aria-hidden="true"
-              />
-
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                <div className="flex flex-col gap-0.5">
-                  <h3 className="font-body text-lg font-semibold text-primary">{item.role}</h3>
-                  <p className="font-body text-sm text-accent font-medium">
-                    {item.company}
-                    <span className="text-muted font-normal"> · {item.type}</span>
-                  </p>
-                </div>
-                <span className="font-body text-xs text-muted whitespace-nowrap pt-1 shrink-0">
-                  {item.period}
-                </span>
+              <div>
+                <h3 className="text-2xl font-bold leading-tight">
+                  {item.role}
+                </h3>
+                <p className="mt-2">{item.company}</p>
+                <p className="text-graphite">
+                  {item.type}, {item.period}
+                </p>
               </div>
+              <ul className="marker:text-graphite flex max-w-[68ch] list-disc flex-col gap-3 pl-5">
+                {item.bullets.map(bullet => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
 
-              <ul className="flex flex-col gap-2" role="list">
-                {item.bullets.map((bullet, j) => (
-                  <li key={j} className="flex items-start gap-3 font-body text-sm text-secondary leading-relaxed">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                    {bullet}
+          <article className="grid gap-x-14 gap-y-4 lg:grid-cols-[1fr_1.6fr]">
+            <div>
+              <h3 className="text-2xl font-bold leading-tight">
+                {education.degree}
+              </h3>
+              <p className="mt-2 max-w-[36ch]">{education.school}</p>
+              <p className="text-graphite">{education.period}</p>
+            </div>
+            <div>
+              <h4 className="font-semibold">Awards and certifications</h4>
+              <ul className="mt-3 flex flex-col gap-2">
+                {achievements.map(item => (
+                  <li
+                    key={item.title}
+                    className="grid grid-cols-[3.5rem_1fr] items-baseline"
+                  >
+                    <span className="type-figure text-lg">{item.year}</span>
+                    <span>{item.title}</span>
                   </li>
                 ))}
               </ul>
-            </m.div>
-          ))}
-
-          <m.div
-            initial={prefersReducedMotion ? false : ({ opacity: 0, x: -16 } as const)}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: [0, 0, 0.2, 1] as const, delay: experience.length * 0.1 }}
-            viewport={vp}
-            className="relative flex flex-col gap-3 sm:pl-12"
-          >
-            <div
-              className="absolute left-3 top-1.5 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-accent-warm bg-background hidden sm:block"
-              aria-hidden="true"
-            />
-
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center gap-2">
-                  <GraduationCap size={16} className="text-accent-warm shrink-0" aria-hidden="true" />
-                  <h3 className="font-body text-lg font-semibold text-primary">{education.degree}</h3>
-                </div>
-                <p className="font-body text-sm text-secondary leading-relaxed">{education.school}</p>
-                <p className="font-body text-xs text-muted">{education.location}</p>
-              </div>
-              {education.period ? (
-                <span className="font-body text-xs text-muted whitespace-nowrap pt-1 shrink-0">
-                  {education.period}
-                </span>
-              ) : null}
             </div>
-          </m.div>
+          </article>
         </div>
       </div>
     </section>

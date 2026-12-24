@@ -1,10 +1,11 @@
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import ScanField from '@/components/sections/ScanField';
 import Hero from '@/components/sections/Hero';
-import About from '@/components/sections/About';
-import Skills from '@/components/sections/Skills';
+import PipelineTable from '@/components/sections/PipelineTable';
 import Projects from '@/components/sections/Projects';
 import Experience from '@/components/sections/Experience';
+import Skills from '@/components/sections/Skills';
 import Contact from '@/components/sections/Contact';
 
 export default function HomePage() {
@@ -12,11 +13,13 @@ export default function HomePage() {
     <>
       <Navbar />
       <main>
-        <Hero />
-        <About />
-        <Skills />
+        <ScanField>
+          <Hero />
+          <PipelineTable />
+        </ScanField>
         <Projects />
         <Experience />
+        <Skills />
         <Contact />
       </main>
       <Footer />

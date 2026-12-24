@@ -1,131 +1,119 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, Download } from 'lucide-react';
-import { m, AnimatePresence } from 'framer-motion';
+import { Download, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { personalInfo } from '@/lib/content';
 
-const navLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Contact', href: '#contact' },
+const links = [
+  { label: 'Projects', id: 'projects' },
+  { label: 'Experience', id: 'experience' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Contact', id: 'contact' },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState('');
 
+  // Mark the section that crosses the middle of the screen.
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          const { id } = entry.target;
+          if (entry.isIntersecting) setCurrent(id);
+          else setCurrent(now => (now === id ? '' : now));
+        }
+      },
+      { rootMargin: '-45% 0px -54% 0px' }
+    );
+    for (const { id } of links) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
   }, []);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith('#')) {
-      e.preventDefault();
-      setMobileOpen(false);
-      document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
-        scrolled
-          ? 'bg-background/80 backdrop-blur-md border-b border-border shadow-sm'
-          : 'bg-transparent'
-      )}
-    >
+    <header className="bg-steel sticky top-0 z-50">
       <nav
-        className="mx-auto flex max-w-[1100px] items-center justify-between px-6 py-4"
-        aria-label="Main navigation"
+        aria-label="Main"
+        className="shell flex h-[72px] items-center justify-between gap-6"
       >
-        <Link
-          href="#hero"
-          onClick={(e) => handleNavClick(e, '#hero')}
-          className="font-autography text-3xl text-accent hover:text-blue-700 transition-colors duration-200 leading-none"
-          aria-label="Ahmed Seddik — back to top"
-        >
-          A.Seddik
+        <Link href="/#top" className="text-lg font-bold">
+          Ahmed Seddik
         </Link>
-   
 
-        <ul className="hidden md:flex items-center gap-6" role="list">
-          {navLinks.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="font-body text-sm text-secondary hover:text-primary transition-colors duration-200"
+        <ul className="hidden items-center gap-8 md:flex">
+          {links.map(link => (
+            <li key={link.id}>
+              <Link
+                href={`/#${link.id}`}
+                aria-current={current === link.id ? 'true' : undefined}
+                className="after:bg-ink after:ease-settle relative py-2 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current]:after:scale-x-100"
               >
                 {link.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
 
-        <a
-          href={personalInfo.cv}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden md:inline-flex items-center gap-2 rounded-lg border border-border bg-transparent px-4 py-2 text-sm font-medium text-secondary hover:border-accent hover:text-accent transition-all duration-200"
-        >
-          <Download size={14} />
-          CV
-        </a>
-
-        <button
-          className="md:hidden text-secondary hover:text-primary transition-colors duration-200 p-1"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href={personalInfo.cv}
+            download={personalInfo.cvFileName}
+            aria-label="Download CV"
+            className="btn btn-solid min-h-11 px-4 py-2 text-base"
+          >
+            <Download size={17} aria-hidden="true" />
+            CV
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen(v => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="-mr-2 flex size-11 cursor-pointer items-center justify-center md:hidden"
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </nav>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <m.div
-            initial={{ opacity: 0, height: 0 } as const}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 } as const}
-            transition={{ duration: 0.2 }}
-            className="md:hidden overflow-hidden border-b border-border bg-background/95 backdrop-blur-md"
-          >
-            <ul className="flex flex-col px-6 py-4 gap-4" role="list">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    className="block font-body text-base text-secondary hover:text-primary transition-colors duration-200 py-1"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-              <li className="pt-2 border-t border-border">
-                <a
-                  href={personalInfo.cv}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-blue-700 transition-colors duration-200"
-                >
-                  <Download size={14} />
-                  Download CV
-                </a>
-              </li>
-            </ul>
-          </m.div>
+      <div
+        id="mobile-menu"
+        inert={!open}
+        className={cn(
+          'bg-steel ease-settle absolute inset-x-0 top-full grid transition-[grid-template-rows] duration-300 md:hidden',
+          open
+            ? 'grid-rows-[1fr] shadow-[0_18px_30px_-18px_rgba(18,48,63,0.5)]'
+            : 'grid-rows-[0fr]'
         )}
-      </AnimatePresence>
+      >
+        <ul className="shell overflow-hidden">
+          {links.map(link => (
+            <li key={link.id} className="last:pb-4">
+              <Link
+                href={`/#${link.id}`}
+                onClick={() => setOpen(false)}
+                className="block py-3 text-2xl font-semibold"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </header>
   );
 }
